@@ -1,32 +1,38 @@
-import { useState } from 'react';
-import './App.css';
+import { useState, useEffect } from "react";
+import Login from "./components/Login";
+import { getSession, clearSession } from "./shared/api/auth";
+import Button from "./shared/components/Button";
+import "./App.css";
 
 function App() {
-  const [status, setStatus] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [user, setUser] = useState(null);
+  const [checkedSession, setCheckedSession] = useState(false);
 
-  const checkBackend = async () => {
-    setLoading(true);
-    setStatus(null);
-    try {
-      const res = await fetch('/api/health/db');
-      const data = await res.json();
-      setStatus(res.ok ? `Connected — DB time: ${data.dbTime}` : `Error: ${data.message}`);
-    } catch (err) {
-      setStatus(`Request failed: ${err.message}`);
-    } finally {
-      setLoading(false);
-    }
-  };
+  useEffect(() => {
+    const session = getSession();
+    if (session) setUser(session.user);
+    setCheckedSession(true);
+  }, []);
+
+  function handleLogout() {
+    clearSession();
+    setUser(null);
+  }
+
+  if (!checkedSession) return null;
+
+  if (!user) {
+    return <Login onLoginSuccess={(u) => setUser(u)} />;
+  }
 
   return (
-    <div className="app">
-      <h1>React + Vite / Express / PostgreSQL</h1>
-      <p>Empty starter app. Use this to confirm the stack is wired up correctly.</p>
-      <button onClick={checkBackend} disabled={loading}>
-        {loading ? 'Checking...' : 'Check backend + DB connection'}
-      </button>
-      {status && <p className="status">{status}</p>}
+    <div className="app-authenticated">
+      <header>
+        <h1>Welcome, {user.username}</h1>
+        <Button variant="primary" onClick={handleLogout}>
+          Log out
+        </Button>
+      </header>
     </div>
   );
 }

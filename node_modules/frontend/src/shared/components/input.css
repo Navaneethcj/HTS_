@@ -1,0 +1,24 @@
+.field-group {
+  display: flex;
+  flex-direction: column;
+  margin-top: 1rem;
+}
+
+.field-label {
+  font-size: 0.85rem;
+  color: #444;
+  margin-bottom: 0.35rem;
+}
+
+.field-input {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.field-input:focus {
+  border-color: #4f46e5;
+}
